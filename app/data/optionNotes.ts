@@ -184,8 +184,8 @@ export const optionNotes: Record<string, (string | null)[]> = {
   ],
   'sc-29': [
     null,
-    'Circular por la rotonda no da prioridad sobre los peatones y ciclistas que cruzan la salida: al salir, les cedo.',
-    'Para salir se indica a la derecha, no a la izquierda, y se cede a peatones y ciclistas, no a los vehículos.',
+    'Salir de la rotonda exige el intermitente derecho, y el peatón que cruza la salida tiene prioridad (art. 19.5).',
+    'Para salir se indica a la derecha, no a la izquierda, y el peatón que cruza la salida pasa primero.',
   ],
   'sc-30': [
     'Al girar, el peatón que cruza tiene prioridad: no se le gana la carrera.',

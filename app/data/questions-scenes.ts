@@ -168,9 +168,9 @@ export const sceneQuestions: Question[] = [
     1, 'Legalmente un «rond-point» exige señales D5 y B1 o B5 en las entradas (art. 2.39); solo entonces el que circula por el anillo no tiene que ceder a su derecha (art. 12.3.1). Sin esas señales es un cruce normal: A me tiene a su derecha y me cede.', true),
     { type: 'roundabout', vehicles: [me('S', 'none'), { ...v('A', 'W', 'none'), inRing: true }], caption: 'ni D5 ni B1' }),
   QS(Q('sc-29', 'priorite', 'prio-rondpoint',
-    ['Je quitte le rond-point par la sortie à droite. Que dois-je faire ?', 'Clignotant droit et céder aux piétons et cyclistes.', 'Rien, je suis prioritaire dans le rond-point.', 'Clignotant gauche et céder aux véhicules.'],
-    ['Salgo de la rotonda por la salida de la derecha. ¿Qué debo hacer?', 'Intermitente derecho y ceder a peatones y ciclistas.', 'Nada, soy prioritario en la rotonda.', 'Intermitente izquierdo y ceder a los vehículos.'],
-    0, 'Salir de una rotonda obliga a poner el intermitente derecho (art. 19.2); al entrar no hace falta. Y se cede a los peatones que cruzan la salida (art. 19.5).', true),
+    ['Je suis dans le rond-point et je vais prendre la prochaine sortie. Un piéton traverse cette sortie. Que dois-je faire ?', 'Clignotant à droite et laisser passer le piéton.', 'Sortir sans clignotant, le piéton attendra.', 'Clignotant à gauche et passer avant le piéton.'],
+    ['Estoy en la rotonda y voy a tomar la próxima salida. Un peatón cruza esa salida. ¿Qué debo hacer?', 'Poner el intermitente derecho y dejar pasar al peatón.', 'Salir sin intermitente, el peatón esperará.', 'Intermitente izquierdo y pasar antes que el peatón.'],
+    0, 'Salir de una rotonda es un cambio de dirección: se pone el intermitente derecho (art. 19.2; para entrar no hace falta). Y quien cambia de dirección cede el paso a los peatones que cruzan la calzada en la que va a entrar (art. 19.5).', true),
     { type: 'roundabout', vehicles: [{ ...me('S', 'none'), inRing: true, ringAt: 40, blink: 'right', path: 'M212 194 Q228 182 250 182 H312' }], crossing: { arm: 'E', pedestrian: true } }),
 
   /* ---------- manœuvres, insertion, piétons ---------- */
