@@ -513,7 +513,7 @@ export function renderScene(sc: Scene): string {
   if (sc.crossing) {
     const a = sc.crossing.arm
     const bars = Array.from({ length: 7 }, (_, i) => `<rect x="${-42 + i * 12}" y="-8" width="7" height="16" fill="#fff"/>`).join('')
-    parts.push(`<g transform="translate(${C} ${C}) rotate(${rot(a)}) translate(0 ${ROAD / 2 + 26})">${bars}${sc.crossing.pedestrian ? `<g transform="translate(-56 0) rotate(${-rot(a)})"><circle r="4" fill="#111"/><rect x="-2.5" y="4" width="5" height="10" fill="#111"/><text x="0" y="26" font-size="8" text-anchor="middle" fill="#111" font-family="Arial">piéton</text></g>` : ''}</g>`)
+    parts.push(`<g transform="translate(${C} ${C}) rotate(${rot(a)}) translate(0 ${ROAD / 2 + 26})">${bars}${sc.crossing.pedestrian ? `<g transform="translate(-24 0) rotate(${-rot(a)})"><circle cy="-5" r="4" fill="#111" stroke="#fff" stroke-width="1"/><rect x="-2.5" y="-1" width="5" height="10" fill="#111" stroke="#fff" stroke-width="1"/><text x="0" y="-12" font-size="9" font-weight="700" text-anchor="middle" fill="#111" font-family="Arial" stroke="#fff" stroke-width="2.5" paint-order="stroke">piéton</text></g>` : ''}</g>`)
   }
 
   // señales por brazo (a la derecha del conductor que llega)

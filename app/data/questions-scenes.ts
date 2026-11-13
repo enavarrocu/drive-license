@@ -171,7 +171,7 @@ export const sceneQuestions: Question[] = [
     ['Je quitte le rond-point par la sortie à droite. Que dois-je faire ?', 'Clignotant droit et céder aux piétons et cyclistes.', 'Rien, je suis prioritaire dans le rond-point.', 'Clignotant gauche et céder aux véhicules.'],
     ['Salgo de la rotonda por la salida de la derecha. ¿Qué debo hacer?', 'Intermitente derecho y ceder a peatones y ciclistas.', 'Nada, soy prioritario en la rotonda.', 'Intermitente izquierdo y ceder a los vehículos.'],
     0, 'Salir de una rotonda obliga a poner el intermitente derecho (art. 19.2); al entrar no hace falta. Y se cede a los peatones que cruzan la salida (art. 19.5).', true),
-    { type: 'roundabout', signs: { S: 'B1' }, vehicles: [me('S', 'none')], crossing: { arm: 'E', pedestrian: true } }),
+    { type: 'roundabout', vehicles: [{ ...me('S', 'none'), inRing: true, ringAt: 40, blink: 'right', path: 'M212 194 Q228 182 250 182 H312' }], crossing: { arm: 'E', pedestrian: true } }),
 
   /* ---------- manœuvres, insertion, piétons ---------- */
   QS(Q('sc-30', 'manoeuvres', 'man-virages',
