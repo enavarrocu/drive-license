@@ -203,5 +203,12 @@ export const sceneQuestions: Question[] = [
     ['Je tourne à droite. Le cycliste A, derrière moi à ma droite, continue tout droit sur la piste cyclable. Que dois-je faire ?', 'Tourner, j\'étais devant lui.', 'Céder le passage au cycliste.', 'Accélérer pour tourner avant lui.'],
     ['Giro a la derecha. El ciclista A, detrás de mí a mi derecha, sigue recto por el carril bici. ¿Qué debo hacer?', 'Girar, yo iba delante.', 'Ceder el paso al ciclista.', 'Acelerar para girar antes que él.'],
     1, 'El que gira cede a los ciclistas que siguen recto por el carril bici (arts. 12.4bis y 19.4); mira siempre el ángulo muerto derecho.', true),
-    { type: 'cross', vehicles: [me('S', 'right'), { id: 'A', kind: 'bike', arm: 'S', turn: 'straight', back: 1 }], caption: 'piste cyclable à droite' }),
+    {
+      type: 'road',
+      layout: { lanes: [{ kind: 'sidewalk', w: 18 }, { dir: 'down', kind: 'bike', w: 22 }, { dir: 'down', w: 38 }, { dir: 'up', w: 38 }, { dir: 'up', kind: 'bike', w: 22 }, { kind: 'sidewalk', w: 18 }], lines: ['none', 'dashed', 'dashed', 'dashed', 'none'], crossStreet: { y: 90, side: 'right' } },
+      vehicles: [
+        { id: 'moi', arm: 'S', you: true, lane: 3, y: 230, blink: 'right', path: 'M179 206 V140 Q179 106 213 106 H300' },
+        { id: 'A', arm: 'S', kind: 'bike', lane: 4, y: 286, turn: 'straight' },
+      ],
+    }),
 ]
