@@ -22,8 +22,10 @@ export interface SceneVehicle {
   you?: boolean
   /** Distancia al cruce, 0 = pegado, 1 = lejos (default 0). */
   back?: number
-  /** Luz azul / sirena (vehículo prioritario). */
+  /** Luz azul y sirena (vehículo prioritario que reclama el paso, art. 38). */
   siren?: boolean
+  /** Solo luz azul, sin sirena: no da prioridad (se dibuja la luz sin las ondas de sonido). */
+  blue?: boolean
   /** Rotonda: el vehículo ya circula por el anillo (a la altura del brazo `arm`, avanzando en sentido antihorario). */
   inRing?: boolean
   /** Rotonda de dos carriles (`ringLanes: 2`): carril del anillo (default 'outer'). */
@@ -155,7 +157,10 @@ function vehicleShape(v: SceneVehicle, color: string): string {
   if (k === 'tram') return `<rect x="-11" y="-30" width="22" height="60" rx="4" fill="${color}" stroke="#fff" stroke-width="2"/><rect x="-7" y="-24" width="14" height="10" fill="#fff" opacity="0.8"/><rect x="-7" y="-10" width="14" height="10" fill="#fff" opacity="0.8"/><rect x="-7" y="4" width="14" height="10" fill="#fff" opacity="0.8"/>`
   if (k === 'bike' || k === 'moto') return `<circle cx="0" cy="-10" r="4" fill="none" stroke="${color}" stroke-width="2.5"/><circle cx="0" cy="8" r="4" fill="none" stroke="${color}" stroke-width="2.5"/><line x1="0" y1="-6" x2="0" y2="4" stroke="${color}" stroke-width="3"/><line x1="-7" y1="-4" x2="7" y2="-4" stroke="${color}" stroke-width="3"/>`
   if (k === 'truck' || k === 'bus') return `<rect x="-12" y="-28" width="24" height="56" rx="4" fill="${color}" stroke="#fff" stroke-width="2"/><rect x="-9" y="-24" width="18" height="8" fill="#fff" opacity="0.8"/>`
-  const siren = v.siren ? `<circle cx="0" cy="-2" r="4" fill="#2d7cff" stroke="#fff" stroke-width="1"/>` : ''
+  // feu bleu: dos luces azules en el techo; con sirena, además, ondas de sonido delante
+  const light = v.siren || v.blue ? `<rect x="-9" y="-17" width="18" height="6" rx="2" fill="#2d7cff" stroke="#fff" stroke-width="1"/>` : ''
+  const waves = v.siren ? `<path d="M-9 -26 q9 -7 18 0 M-13 -31 q13 -10 26 0" stroke="#2d7cff" stroke-width="2" fill="none" stroke-linecap="round"/>` : ''
+  const siren = light + waves
   const fill = k === 'emergency' ? '#f4f4f4' : color
   const stroke = k === 'emergency' ? '#d1232a' : '#fff'
   return `<rect x="-11" y="-20" width="22" height="40" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="2"/><rect x="-8" y="-14" width="16" height="7" rx="2" fill="#fff" opacity="0.85"/><rect x="-8" y="8" width="16" height="5" rx="2" fill="#fff" opacity="0.6"/>${siren}`

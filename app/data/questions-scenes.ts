@@ -58,7 +58,7 @@ export const sceneQuestions: Question[] = [
     ['Carrefour en T sans signaux. Je suis sur la route qui continue, la voiture A arrive par la route qui se termine, à ma droite. ' + WHO_FR, 'Moi.', 'A doit s\'arrêter.', 'La voiture A.'],
     ['Cruce en T sin señales. Estoy en la vía que continúa; el coche A llega por la vía que termina, a mi derecha. ' + WHO_ES, 'Yo.', 'A debe detenerse.', 'El coche A.'],
     2, 'Que una vía «termine» no le quita prioridad: sin señales, A viene por mi derecha y pasa primero. La prioridad de la derecha se aplica también en los cruces en T (art. 12.3.1).', true),
-    { type: 'T', missing: 'N', vehicles: [me('W'), v('A', 'S')] }),
+    { type: 'T', missing: 'N', vehicles: [me('W'), v('A', 'S', 'left')] }),
   QS(Q('sc-09', 'priorite', 'prio-droite',
     ['La voiture A, à ma droite, s\'est arrêtée au carrefour sans signaux. Que dois-je faire ?', 'Passer : en s\'arrêtant, A a renoncé à sa priorité.', 'Klaxonner pour qu\'elle avance.', 'Céder le passage : A conserve sa priorité même arrêtée.'],
     ['El coche A, a mi derecha, se ha detenido en el cruce sin señales. ¿Qué debo hacer?', 'Pasar: al pararse, A ha renunciado a su prioridad.', 'Tocar la bocina para que avance.', 'Ceder el paso: A conserva su prioridad aunque esté parado.'],
@@ -154,7 +154,7 @@ export const sceneQuestions: Question[] = [
     ['Une voiture de police avec feu bleu mais SANS sirène arrive par ma gauche, sans signaux. ' + WHO_FR, 'La police.', 'Moi.', 'Personne.'],
     ['Un coche de policía con luz azul pero SIN sirena llega por mi izquierda, sin señales. ' + WHO_ES, 'La policía.', 'Yo.', 'Nadie.'],
     1, 'La obligación de dejar paso nace con el avertisseur sonore spécial (art. 38). Solo con luz azul no hay que cederle: vale la prioridad de la derecha, pero permanezco atento.', true),
-    cross([me('S'), v('A', 'W', 'straight', { kind: 'emergency' })])),
+    cross([me('S'), v('A', 'W', 'straight', { kind: 'emergency', blue: true })], { caption: 'A : feu bleu, sans sirène' })),
 
   /* ---------- ronds-points ---------- */
   QS(Q('sc-27', 'priorite', 'prio-rondpoint',
@@ -188,7 +188,7 @@ export const sceneQuestions: Question[] = [
     ['La voiture A sort d\'un parking privé (à ma droite) pour s\'engager sur ma route. ' + WHO_FR, 'La voiture A.', 'Moi.', 'Aucun des deux.'],
     ['El coche A sale de un aparcamiento privado (a mi derecha) para incorporarse a mi vía. ' + WHO_ES, 'El coche A.', 'Yo.', 'Ninguno de los dos.'],
     1, 'Salir de una propiedad o de un aparcamiento privado es una maniobra: quien sale cede el paso a todos los usuarios de la vía pública (art. 12.4).', true),
-    { type: 'T', missing: 'N', vehicles: [me('W'), v('A', 'S')], caption: 'A sort d\'un parking privé' }),
+    { type: 'T', missing: 'N', vehicles: [me('W'), v('A', 'S', 'left')], caption: 'A sort d\'un parking privé' }),
   QS(Q('sc-33', 'depassement', 'dep-croisement',
     ['Rue étroite : un véhicule est stationné de MON côté et la voiture A arrive en face. Qui doit céder ?', 'La voiture A.', 'Moi.', 'Aucun des deux.'],
     ['Calle estrecha: hay un vehículo estacionado en MI lado y el coche A viene de frente. ¿Quién debe ceder?', 'El coche A.', 'Yo.', 'Ninguno de los dos.'],
