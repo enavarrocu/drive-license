@@ -155,7 +155,11 @@ function rot(arm: Arm): number {
 function vehicleShape(v: SceneVehicle, color: string): string {
   const k = v.kind ?? 'car'
   if (k === 'tram') return `<rect x="-11" y="-30" width="22" height="60" rx="4" fill="${color}" stroke="#fff" stroke-width="2"/><rect x="-7" y="-24" width="14" height="10" fill="#fff" opacity="0.8"/><rect x="-7" y="-10" width="14" height="10" fill="#fff" opacity="0.8"/><rect x="-7" y="4" width="14" height="10" fill="#fff" opacity="0.8"/>`
-  if (k === 'bike' || k === 'moto') return `<circle cx="0" cy="-10" r="4" fill="none" stroke="${color}" stroke-width="2.5"/><circle cx="0" cy="8" r="4" fill="none" stroke="${color}" stroke-width="2.5"/><line x1="0" y1="-6" x2="0" y2="4" stroke="${color}" stroke-width="3"/><line x1="-7" y1="-4" x2="7" y2="-4" stroke="${color}" stroke-width="3"/>`
+  if (k === 'bike' || k === 'moto') {
+    // contorno blanco debajo para que la bici se vea sobre el asfalto
+    const draw = (c: string, w: number) => `<circle cx="0" cy="-10" r="4.5" fill="none" stroke="${c}" stroke-width="${w}"/><circle cx="0" cy="9" r="4.5" fill="none" stroke="${c}" stroke-width="${w}"/><line x1="0" y1="-5" x2="0" y2="4" stroke="${c}" stroke-width="${w + 0.5}"/><line x1="-8" y1="-4" x2="8" y2="-4" stroke="${c}" stroke-width="${w + 0.5}" stroke-linecap="round"/>`
+    return draw('#fff', 6) + draw(color, 2.8)
+  }
   if (k === 'truck' || k === 'bus') return `<rect x="-12" y="-28" width="24" height="56" rx="4" fill="${color}" stroke="#fff" stroke-width="2"/><rect x="-9" y="-24" width="18" height="8" fill="#fff" opacity="0.8"/>`
   // feu bleu: dos luces azules en el techo; con sirena, además, ondas de sonido delante
   const light = v.siren || v.blue ? `<rect x="-9" y="-17" width="18" height="6" rx="2" fill="#2d7cff" stroke="#fff" stroke-width="1"/>` : ''
@@ -183,6 +187,11 @@ function pathArrow(turn: Turn, color: string, back: number, dist?: number): stri
   }
   if (turn === 'overtake') return `<path d="M0 ${y0} v-10 c0 -24 -40 -18 -40 -42 v-${d + 30} c0 -24 40 -18 40 -42 v-10" stroke="${color}" stroke-width="3" fill="none" marker-end="url(#ah-${color.slice(1)})"/>`
   return `<path d="M0 ${y0} v-${dist === undefined ? d + 18 : dist - 24} a22 22 0 0 0 -22 -22 h-30" stroke="${color}" stroke-width="3" fill="none" marker-end="url(#ah-${color.slice(1)})"/>`
+}
+
+/** Etiqueta (círculo con la letra): en bicis y motos va detrás del vehículo para no taparlo. */
+function labelShift(v: SceneVehicle): string {
+  return v.kind === 'bike' || v.kind === 'moto' ? 'translate(0 26) ' : ''
 }
 
 /** Intermitentes: puntos naranja en las esquinas (coordenadas locales: el vehículo mira al norte). */
@@ -432,7 +441,7 @@ export function renderScene(sc: Scene): string {
       const a1 = th - (75 * Math.PI) / 180
       if (v.path) parts.push(`<path d="${v.path}" stroke="${color}" stroke-width="3" fill="none" marker-end="url(#ah-${color.slice(1)})"/>`)
       else parts.push(`<path d="M${(C + R * Math.cos(a0)).toFixed(1)} ${(C + R * Math.sin(a0)).toFixed(1)} A${R} ${R} 0 0 0 ${(C + R * Math.cos(a1)).toFixed(1)} ${(C + R * Math.sin(a1)).toFixed(1)}" stroke="${color}" stroke-width="3" fill="none" marker-end="url(#ah-${color.slice(1)})"/>`)
-      parts.push(`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${heading.toFixed(1)})">${vehicleShape(v, color)}${blinkers(v)}<g transform="rotate(${(-heading).toFixed(1)})"><circle r="10" fill="#fff" stroke="${color}" stroke-width="2"/><text x="0" y="3" font-size="${v.you ? 7 : 10}" font-weight="700" text-anchor="middle" fill="${color}" font-family="Arial">${v.you ? 'moi' : v.id}</text></g></g>`)
+      parts.push(`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${heading.toFixed(1)})">${vehicleShape(v, color)}${blinkers(v)}<g transform="${labelShift(v)}rotate(${(-heading).toFixed(1)})"><circle r="10" fill="#fff" stroke="${color}" stroke-width="2"/><text x="0" y="3" font-size="${v.you ? 7 : 10}" font-weight="700" text-anchor="middle" fill="${color}" font-family="Arial">${v.you ? 'moi' : v.id}</text></g></g>`)
     }
   } else if (sc.type === 'merge') {
     // Autopista: dos carriles en el mismo sentido (hacia arriba) + carril de aceleración a la derecha que se funde en el carril derecho.
@@ -451,7 +460,7 @@ export function renderScene(sc: Scene): string {
     for (const v of sc.vehicles) {
       const color = v.you ? COLORS.you! : (COLORS[v.id] ?? '#444')
       arrow(color)
-      const label = `<g><circle r="10" fill="#fff" stroke="${color}" stroke-width="2"/><text x="0" y="3" font-size="${v.you ? 7 : 10}" font-weight="700" text-anchor="middle" fill="${color}" font-family="Arial">${v.you ? 'moi' : v.id}</text></g>`
+      const label = `<g transform="${labelShift(v)}"><circle r="10" fill="#fff" stroke="${color}" stroke-width="2"/><text x="0" y="3" font-size="${v.you ? 7 : 10}" font-weight="700" text-anchor="middle" fill="${color}" font-family="Arial">${v.you ? 'moi' : v.id}</text></g>`
       if (v.you) {
         // yo, en el carril de aceleración, insertándome en el carril derecho
         const x = R + AW / 2
@@ -530,7 +539,7 @@ export function renderScene(sc: Scene): string {
     const free = v.pos ?? (geo && v.lane !== undefined ? { x: (geo.center[v.lane] ?? C) + (v.dx ?? 0), y: v.y ?? 200, dir: ((v.heading ?? sc.layout!.lanes[v.lane]?.dir ?? 'up') === 'up' ? 'N' : 'S') as Arm } : null)
     if (free) {
       const r = { N: 0, E: 90, S: 180, W: 270 }[free.dir]
-      const label = `<g transform="rotate(${-r})"><circle r="10" fill="#fff" stroke="${color}" stroke-width="2"/><text x="0" y="3" font-size="${v.you ? 7 : 10}" font-weight="700" text-anchor="middle" fill="${color}" font-family="Arial">${v.you ? 'moi' : v.id}</text></g>`
+      const label = `<g transform="${labelShift(v)}rotate(${-r})"><circle r="10" fill="#fff" stroke="${color}" stroke-width="2"/><text x="0" y="3" font-size="${v.you ? 7 : 10}" font-weight="700" text-anchor="middle" fill="${color}" font-family="Arial">${v.you ? 'moi' : v.id}</text></g>`
       if (v.path) parts.push(`<path d="${v.path}" stroke="${color}" stroke-width="3" fill="none" marker-end="url(#ah-${color.slice(1)})"/>`)
       parts.push(`<g transform="translate(${free.x} ${free.y}) rotate(${r})">${v.path ? '' : pathArrow(v.turn ?? 'straight', color, v.back ?? 0)}${vehicleShape(v, color)}${blinkers(v)}${label}</g>`)
       continue
@@ -541,7 +550,7 @@ export function renderScene(sc: Scene): string {
     const lane = v.kind === 'tram' && sc.tramRails ? 0 : 22 // carril derecho
     const turn = v.turn ?? 'straight'
     parts.push(
-      `<g transform="translate(${C} ${C}) rotate(${rot(v.arm)}) translate(${lane} ${dist})">${pathArrow(turn, color, back, dist)}${vehicleShape(v, color)}${blinkers(v)}<g transform="rotate(${-rot(v.arm)})"><circle r="10" fill="#fff" stroke="${color}" stroke-width="2"/><text x="0" y="3" font-size="${v.you ? 7 : 10}" font-weight="700" text-anchor="middle" fill="${color}" font-family="Arial">${v.you ? 'moi' : v.id}</text></g></g>`,
+      `<g transform="translate(${C} ${C}) rotate(${rot(v.arm)}) translate(${lane} ${dist})">${pathArrow(turn, color, back, dist)}${vehicleShape(v, color)}${blinkers(v)}<g transform="${labelShift(v)}rotate(${-rot(v.arm)})"><circle r="10" fill="#fff" stroke="${color}" stroke-width="2"/><text x="0" y="3" font-size="${v.you ? 7 : 10}" font-weight="700" text-anchor="middle" fill="${color}" font-family="Arial">${v.you ? 'moi' : v.id}</text></g></g>`,
     )
   }
 
