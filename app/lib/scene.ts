@@ -85,8 +85,8 @@ export type SceneMark =
   | { t: 'text'; x: number; y: number; text: string; size?: number }
   /** Emplacement numeroté (rectangle en pointillés) pour les questions « où puis-je… ». */
   | { t: 'spot'; x: number; y: number; label: string; horizontal?: boolean }
-  /** Cota vertical (de y1 a y2) o horizontal (`h`) con su texto. */
-  | { t: 'dim'; x: number; y: number; to: number; label: string; h?: boolean }
+  /** Cota vertical (de y1 a y2) o horizontal (`h`) con su texto; `from` = abscisa de la que salen las líneas guía hasta la cota vertical. */
+  | { t: 'dim'; x: number; y: number; to: number; label: string; h?: boolean; from?: number }
   | { t: 'sign'; x: number; y: number; sign: SceneSign }
   /** Poste de parada de bus o de tranvía. */
   | { t: 'stop'; x: number; y: number; label: 'BUS' | 'TRAM' }
@@ -351,9 +351,16 @@ function markOver(m: SceneMark, arrow: (c: string) => void): string {
       return `<rect x="${m.x - w / 2}" y="${m.y - h / 2}" width="${w}" height="${h}" rx="4" fill="#fff" fill-opacity="0.25" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${m.x}" cy="${m.y}" r="9" fill="#fff" stroke="#333" stroke-width="1.5"/><text x="${m.x}" y="${m.y + 4}" font-size="11" font-weight="700" text-anchor="middle" fill="#333" font-family="Arial">${m.label}</text>`
     }
     case 'dim': {
-      const t = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffe14d" stroke-width="1.5"/>`
-      if (m.h) return t(m.x, m.y, m.to, m.y) + t(m.x, m.y - 4, m.x, m.y + 4) + t(m.to, m.y - 4, m.to, m.y + 4) + `<text x="${(m.x + m.to) / 2}" y="${m.y - 5}" font-size="10" font-weight="700" text-anchor="middle" fill="#222" font-family="Arial" stroke="#ffe14d" stroke-width="3" paint-order="stroke">${m.label}</text>`
-      return t(m.x, m.y, m.x, m.to) + t(m.x - 4, m.y, m.x + 4, m.y) + t(m.x - 4, m.to, m.x + 4, m.to) + `<text x="${m.x + 6}" y="${(m.y + m.to) / 2 + 4}" font-size="10" font-weight="700" fill="#222" font-family="Arial" stroke="#ffe14d" stroke-width="3" paint-order="stroke">${m.label}</text>`
+      // línea oscura con halo blanco y texto en una etiqueta blanca: legible sobre hierba, acera y asfalto
+      const line = (d: string, w = 2, dash = '') => `<path d="${d}" stroke="#fff" stroke-width="${w + 2.5}" fill="none"/><path d="${d}" stroke="#111" stroke-width="${w}" fill="none"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`
+      const tag = (x: number, y: number) => {
+        const w = m.label.length * 7 + 8
+        return `<rect x="${x}" y="${y - 9}" width="${w}" height="18" rx="4" fill="#fff" stroke="#111" stroke-width="1.2"/><text x="${x + w / 2}" y="${y + 4.5}" font-size="13" font-weight="700" text-anchor="middle" fill="#111" font-family="Arial">${m.label}</text>`
+      }
+      const mid = (a: number) => (a + m.to) / 2
+      if (m.h) return line(`M${m.x} ${m.y} H${m.to} M${m.x} ${m.y - 5} V${m.y + 5} M${m.to} ${m.y - 5} V${m.y + 5}`) + tag(mid(m.x) - (m.label.length * 7 + 8) / 2, m.y - 15)
+      const guides = m.from === undefined ? '' : line(`M${m.from} ${m.y} H${m.x - 5} M${m.from} ${m.to} H${m.x - 5}`, 1.2, '4 3')
+      return guides + line(`M${m.x} ${m.y} V${m.to} M${m.x - 5} ${m.y} H${m.x + 5} M${m.x - 5} ${m.to} H${m.x + 5}`) + tag(m.x + 8, mid(m.y))
     }
     case 'sign':
       return `<g transform="translate(${m.x} ${m.y})">${signSvg(m.sign)}</g>`
