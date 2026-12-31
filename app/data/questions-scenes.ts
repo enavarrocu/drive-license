@@ -188,7 +188,7 @@ export const sceneQuestions: Question[] = [
     ['La voiture A sort d\'un parking privé (à ma droite) pour s\'engager sur ma route. ' + WHO_FR, 'La voiture A.', 'Moi.', 'Aucun des deux.'],
     ['El coche A sale de un aparcamiento privado (a mi derecha) para incorporarse a mi vía. ' + WHO_ES, 'El coche A.', 'Yo.', 'Ninguno de los dos.'],
     1, 'Salir de una propiedad o de un aparcamiento privado es una maniobra: quien sale cede el paso a todos los usuarios de la vía pública (art. 12.4).', true),
-    { type: 'T', missing: 'N', vehicles: [me('W'), v('A', 'S', 'left')], caption: 'A sort d\'un parking privé' }),
+    { type: 'T', missing: 'N', privateLot: ['S'], vehicles: [me('W'), v('A', 'S', 'left', { back: 0.35 })], caption: 'A sort d\'un parking privé' }),
   QS(Q('sc-33', 'depassement', 'dep-croisement',
     ['Rue étroite : un véhicule est stationné de MON côté et la voiture A arrive en face. Qui doit céder ?', 'La voiture A.', 'Moi.', 'Aucun des deux.'],
     ['Calle estrecha: hay un vehículo estacionado en MI lado y el coche A viene de frente. ¿Quién debe ceder?', 'El coche A.', 'Yo.', 'Ninguno de los dos.'],

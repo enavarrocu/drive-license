@@ -124,6 +124,8 @@ export interface Scene {
   mainAxis?: 'EW' | 'NS'
   /** Brazos que son un camino de tierra o un sendero (tierra, sin marcas): quien sale de ellos cede a todos (art. 12.3.1 b). */
   dirt?: Arm[]
+  /** Brazos que no son una calle sino la salida de un aparcamiento privado (acera continua, seto, plazas): quien sale cede a todos (art. 12.4). */
+  privateLot?: Arm[]
   /** Texto opcional bajo la escena. */
   caption?: string
   /** Tramo (`type: 'road'`) con carriles a medida; sin él se dibuja la calzada simple de dos sentidos. */
@@ -412,6 +414,32 @@ function signSvg(s: SceneSign): string {
   }
 }
 
+/** Aparcamiento privado junto a la calzada (coordenadas locales: el brazo queda hacia el sur, centro del cruce en 0,0). */
+function privateLotSvg(arm: Arm): string {
+  const edge = ROAD / 2
+  const out: string[] = []
+  // acera continua a lo largo de la vía, rebajada delante de la salida
+  out.push(`<rect x="${-C}" y="${edge}" width="${W}" height="16" fill="#c9c6bf"/><path d="M${-C} ${edge} H-40 M40 ${edge} H${C}" stroke="#8f8b81" stroke-width="2.5"/><rect x="-40" y="${edge}" width="80" height="16" fill="#b5b1a6"/>`)
+  // suelo del aparcamiento, con su salida
+  out.push(`<rect x="-112" y="${edge + 26}" width="224" height="${C - edge - 26}" fill="#a3a19b"/><rect x="-40" y="${edge + 16}" width="80" height="12" fill="#a3a19b"/>`)
+  // plazas a ambos lados del pasillo, casi todas ocupadas
+  const parked: Record<string, string> = { 'L0': '#8a939c', 'L2': '#b9bec3', 'R1': '#6f7f78', 'R2': '#8a939c' }
+  for (const side of ['L', 'R'] as const) {
+    const x = side === 'L' ? -108 : 58
+    for (let i = 0; i < 3; i++) {
+      const y = edge + 30 + i * 28
+      out.push(`<path d="M${x} ${y} h50 M${x} ${y + 28} h50" stroke="#fff" stroke-width="2"/>`)
+      const c = parked[`${side}${i}`]
+      if (c) out.push(`<g transform="translate(${x + 25} ${y + 14}) rotate(${side === 'L' ? -90 : 90}) scale(0.95)"><rect x="-10" y="-20" width="20" height="40" rx="5" fill="${c}" stroke="#666" stroke-width="1"/><rect x="-7" y="-13" width="14" height="7" rx="2" fill="#fff" opacity="0.7"/><rect x="-7" y="8" width="14" height="5" rx="2" fill="#fff" opacity="0.5"/></g>`)
+    }
+  }
+  // seto que cierra la propiedad, abierto solo en la salida
+  out.push(`<path d="M-112 ${C} V${edge + 22} H-44 M44 ${edge + 22} H112 V${C}" stroke="#5f8f4e" stroke-width="8" fill="none" stroke-linejoin="round"/>`)
+  // panel «P privé» junto a la salida
+  out.push(`<g transform="translate(76 ${edge + 20}) rotate(${-rot(arm)})"><rect x="-25" y="-9" width="50" height="18" rx="3" fill="#fff" stroke="#1d5bbf" stroke-width="1.5"/><rect x="-22" y="-6.5" width="13" height="13" rx="2" fill="#1d5bbf"/><text x="-15.5" y="4" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial">P</text><text x="7" y="3.5" font-size="10" font-weight="700" text-anchor="middle" fill="#1d5bbf" font-family="Arial">privé</text></g>`)
+  return `<g transform="translate(${C} ${C}) rotate(${rot(arm)})">${out.join('')}</g>`
+}
+
 export function renderScene(sc: Scene): string {
   const parts: string[] = []
   const defs = new Set<string>()
@@ -484,8 +512,9 @@ export function renderScene(sc: Scene): string {
     const arms: Arm[] = sc.type === 'T' ? (['N', 'E', 'S', 'W'] as Arm[]).filter((a) => a !== (sc.missing ?? 'N')) : ['N', 'E', 'S', 'W']
     const wide = (axis: 'EW' | 'NS') => (sc.mainAxis === axis ? ROAD + 16 : ROAD)
     const dirt = sc.dirt ?? []
+    const lots = sc.privateLot ?? []
     for (const a of arms) {
-      if (dirt.includes(a)) continue
+      if (dirt.includes(a) || lots.includes(a)) continue
       if (a === 'N') parts.push(`<rect x="${C - wide('NS') / 2}" y="0" width="${wide('NS')}" height="${C}" fill="#6b6b6b"/>`)
       if (a === 'S') parts.push(`<rect x="${C - wide('NS') / 2}" y="${C}" width="${wide('NS')}" height="${C}" fill="#6b6b6b"/>`)
       if (a === 'W') parts.push(`<rect x="0" y="${C - wide('EW') / 2}" width="${C}" height="${wide('EW')}" fill="#6b6b6b"/>`)
@@ -498,8 +527,13 @@ export function renderScene(sc: Scene): string {
       const ruts = Array.from({ length: 14 }, (_, i) => `<circle cx="${(i * 37) % DW - DW / 2 + 4}" cy="${edge + 12 + ((i * 53) % (C - edge - 20))}" r="1.6" fill="#8d7146"/>`).join('')
       parts.push(`<g transform="translate(${C} ${C}) rotate(${rot(a)})"><rect x="${-DW / 2}" y="${edge}" width="${DW}" height="${C - edge}" fill="#c2a878"/><path d="M${-DW / 2} ${edge} V${C} M${DW / 2} ${edge} V${C}" stroke="#a88f5f" stroke-width="3"/><path d="M-22 ${edge + 4} V${C} M22 ${edge + 4} V${C}" stroke="#a88a58" stroke-width="7" opacity="0.55"/><path d="M0 ${edge + 6} V${C}" stroke="#7fa35a" stroke-width="6" stroke-dasharray="3 5" opacity="0.7"/>${ruts}</g>`)
     }
+    for (const a of lots) {
+      parts.push(privateLotSvg(a))
+      // no es un cruce: la línea central de la vía sigue delante de la salida
+      parts.push(`<g transform="translate(${C} ${C}) rotate(${rot(a)})"><path d="M${-ROAD / 2 + 8} 0 H${ROAD / 2}" stroke="#fff" stroke-width="2" stroke-dasharray="12 9"/>${sc.type === 'T' && !arms.includes(({ N: 'S', S: 'N', E: 'W', W: 'E' } as const)[a]) ? `<rect x="${-C}" y="${-ROAD / 2 - 16}" width="${W}" height="16" fill="#c9c6bf"/><path d="M${-C} ${-ROAD / 2} H${C}" stroke="#8f8b81" stroke-width="2.5"/>` : ''}</g>`)
+    }
     // líneas centrales discontinuas fuera del cruce
-    for (const a of arms.filter((x) => !dirt.includes(x))) {
+    for (const a of arms.filter((x) => !dirt.includes(x) && !lots.includes(x))) {
       const seg =
         a === 'N' ? `M${C} 0 V${C - ROAD / 2}` : a === 'S' ? `M${C} ${C + ROAD / 2} V${W}` : a === 'W' ? `M0 ${C} H${C - ROAD / 2}` : `M${C + ROAD / 2} ${C} H${W}`
       if (!sc.oneWay?.includes(a)) parts.push(`<path d="${seg}" stroke="#fff" stroke-width="2" stroke-dasharray="12 9" fill="none"/>`)

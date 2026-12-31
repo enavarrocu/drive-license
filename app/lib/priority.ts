@@ -58,6 +58,7 @@ function level(ctx: Ctx, v: SceneVehicle): { n: number; why: string } {
   if (ctx.sc.type === 'roundabout' && ctx.legalRoundabout) {
     if (v.inRing) return { n: 3, why: 'circula por el anillo de una rotonda señalizada (art. 12.3.1)' }
   }
+  if (ctx.sc.privateLot?.includes(v.arm)) return { n: 0, why: 'sale de una propiedad privada (maniobra, art. 12.4)' }
   const s = ctx.sc.signs?.[v.arm]
   if (ctx.lightsOn && s === 'light-red') return { n: 0, why: 'semáforo en rojo' }
   if (ctx.lightsOn && s === 'light-green') return { n: 3, why: 'semáforo en verde' }
@@ -99,7 +100,7 @@ function mustYield(ctx: Ctx, x: SceneVehicle, y: SceneVehicle): string | null {
 export function computePriority(sc: Scene): PriorityResult {
   if (sc.type === 'road') return { kind: 'unsupported', reason: 'tramo sin cruce (type road)' }
   if (sc.crossing?.pedestrian) return { kind: 'unsupported', reason: 'peatón en la escena (peatones no modelados)' }
-  if (sc.caption && MANEUVER_CAPTION.test(sc.caption) && !sc.dirt?.length) return { kind: 'unsupported', reason: `maniobra o salida no modelada: «${sc.caption}»` }
+  if (sc.caption && MANEUVER_CAPTION.test(sc.caption) && !sc.dirt?.length && !sc.privateLot?.length) return { kind: 'unsupported', reason: `maniobra o salida no modelada: «${sc.caption}»` }
   if (Object.values(sc.signs ?? {}).includes('light-orange')) return { kind: 'unsupported', reason: 'semáforo en ámbar fijo' }
 
   if (sc.type === 'merge') {
