@@ -148,8 +148,8 @@ export const extraQuestions5: Question[] = [
       ringLanes: 2,
       signs: B1_ALL,
       vehicles: [
-        { ...me({ turn: 'none', inRing: true, ringLane: 'inner', ringAt: 64, blink: 'right' }), path: 'M210 166 Q226 172 246 182 H312' },
-        { ...v('A', { turn: 'none', inRing: true, ringLane: 'outer', ringAt: 68 }) },
+        { ...me({ turn: 'none', inRing: true, ringLane: 'inner', ringAt: 40, blink: 'right' }), path: 'M213 187 Q219 182 236 182 H312' },
+        { ...v('A', { turn: 'none', inRing: true, ringLane: 'outer', ringAt: 40 }) },
       ],
       caption: 'je veux sortir ici, à droite',
     }),

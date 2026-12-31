@@ -449,17 +449,19 @@ export function renderScene(sc: Scene): string {
 
   parts.push(`<rect width="${W}" height="${W}" fill="#dfe9d3"/>`)
 
+  // rotonda de dos carriles: anillo más grande, para que quepan dos coches en paralelo (carriles de 38 px)
+  const two = sc.type === 'roundabout' && sc.ringLanes === 2
   if (sc.type === 'roundabout') {
     parts.push(`<rect x="${C - ROAD / 2}" y="0" width="${ROAD}" height="${W}" fill="#6b6b6b"/><rect x="0" y="${C - ROAD / 2}" width="${W}" height="${ROAD}" fill="#6b6b6b"/>`)
-    parts.push(`<circle cx="${C}" cy="${C}" r="78" fill="#6b6b6b"/><circle cx="${C}" cy="${C}" r="34" fill="#dfe9d3" stroke="#fff" stroke-width="2"/>`)
+    parts.push(`<circle cx="${C}" cy="${C}" r="${two ? 112 : 78}" fill="#6b6b6b"/><circle cx="${C}" cy="${C}" r="${two ? 36 : 34}" fill="#dfe9d3" stroke="#fff" stroke-width="2"/>`)
     // flechas del anillo (o, con dos carriles, la línea discontinua que los separa)
-    if (sc.ringLanes === 2) parts.push(`<circle cx="${C}" cy="${C}" r="56" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="9 7"/>`)
+    if (two) parts.push(`<circle cx="${C}" cy="${C}" r="74" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="9 7"/><path d="M${C} 0 V${C - 114} M${C} ${W} V${C + 114} M0 ${C} H${C - 114} M${W} ${C} H${C + 114}" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="12 9"/>`)
     else parts.push(`<path d="M${C + 56} ${C} a56 56 0 0 1 -56 56" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="6 5"/><path d="M${C - 56} ${C} a56 56 0 0 1 56 -56" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="6 5"/>`)
     // vehículos ya dentro del anillo: sobre el anillo, en sentido antihorario, un poco más allá de su brazo
     for (const v of sc.vehicles.filter((x) => x.inRing)) {
       const color = v.you ? COLORS.you! : (COLORS[v.id] ?? '#444')
       arrow(color)
-      const R = sc.ringLanes === 2 ? (v.ringLane === 'inner' ? 45 : 67) : 56
+      const R = two ? (v.ringLane === 'inner' ? 55 : 93) : 56
       const base = { S: 90, E: 0, N: 270, W: 180 }[v.arm]
       const th = ((base - (v.ringAt ?? 25)) * Math.PI) / 180 // 25° más adelante en el sentido de la marcha
       const x = C + R * Math.cos(th)
@@ -561,7 +563,7 @@ export function renderScene(sc: Scene): string {
 
   // señales por brazo (a la derecha del conductor que llega)
   for (const [arm, s] of Object.entries(sc.signs ?? {}) as [Arm, SceneSign][]) {
-    parts.push(`<g transform="translate(${C} ${C}) rotate(${rot(arm)}) translate(${ROAD / 2 + 14} ${ROAD / 2 + 12}) rotate(${-rot(arm)})">${signSvg(s)}</g>`)
+    parts.push(`<g transform="translate(${C} ${C}) rotate(${rot(arm)}) translate(${two ? 70 : ROAD / 2 + 14} ${two ? 110 : ROAD / 2 + 12}) rotate(${-rot(arm)})">${signSvg(s)}</g>`)
   }
 
   // vehículos
@@ -580,7 +582,7 @@ export function renderScene(sc: Scene): string {
     }
     const back = v.back ?? 0
     if (v.path) parts.push(`<path d="${v.path}" stroke="${color}" stroke-width="3" fill="none" marker-end="url(#ah-${color.slice(1)})"/>`)
-    const dist = Math.min(ROAD / 2 + 34 + back * 52, C - 24)
+    const dist = two ? C - 24 : Math.min(ROAD / 2 + 34 + back * 52, C - 24)
     const lane = v.kind === 'tram' && sc.tramRails ? 0 : 22 // carril derecho
     const turn = v.turn ?? 'straight'
     parts.push(
