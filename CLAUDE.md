@@ -141,7 +141,10 @@ Dockerfile · DEPLOYMENT.md · README.md
 ## Reglas del código
 
 - Estado de usuario: solo a través de `useStore()` (optimista + `$fetch` a la API). No
-  reintroduzcas `localStorage` para datos del usuario.
+  reintroduzcas `localStorage` para datos del usuario. Única excepción, y no es progreso: la tanda
+  en curso de `/study` (orden de las preguntas + posición) se guarda en `sessionStorage` por pestaña
+  (`lib/studySession.ts`, caduca a las 12 h) para que un refresco no la pierda; las preguntas retiradas
+  se descartan y las corregidas salen en su versión nueva.
 - En SSR, para llamar a la API con la cookie del usuario usa `useRequestFetch()` (ya en
   `useStore.load`). Las páginas con aleatoriedad o timers (`/study`, `/exam`, `/signs`) van con
   `ssr: false` en `routeRules`; no las vuelvas SSR sin resolver el mismatch de hidratación.

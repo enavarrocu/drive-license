@@ -5,6 +5,7 @@ import { themes } from '../data/themes'
 import { shuffle } from '../lib/exam'
 import { RELEARN_GAP, reviewPlan } from '../lib/srs'
 import { speakText, stopSpeaking, speechAvailable } from '../lib/speech'
+import { loadSession, saveSession, sessionKey, type SessionStore } from '../lib/studySession'
 
 /** Questions «faute grave» (−5 à l'examen), pour le mode dédié. */
 const graveQuestions = questions.filter((q) => q.grave)
@@ -26,10 +27,18 @@ const speak = computed({ get: () => prefs.value.speak, set: (v: boolean) => void
 const canSpeak = ref(false)
 onMounted(() => (canSpeak.value = speechAvailable()))
 
-const pool = ref(buildPool())
-const index = ref(0)
+// Reprise après rafraîchissement : ordre et position de la séance (pas le progrès, déjà en BD).
+const { user } = useUserSession()
+const store: SessionStore | null = import.meta.client ? (() => { try { return window.sessionStorage } catch { return null } })() : null
+const storeKey = () => sessionKey(user.value?.id ?? 'anon', filter.value === 'list' ? `list:${String(route.query.ids)}` : filter.value)
+const resumed = loadSession(store, storeKey(), questionById)
+
+const pool = ref(resumed?.pool ?? buildPool())
+const index = ref(resumed?.index ?? 0)
 const chosen = ref<number | null>(null)
 const revealed = ref(false)
+// Une question déjà répondue n'est pas reproposée : on reprend à la suivante.
+watch([pool, index, revealed], () => saveSession(store, storeKey(), pool.value.map((q) => q.id), index.value + (revealed.value ? 1 : 0)), { immediate: true })
 
 const current = computed(() => pool.value[index.value])
 const isFlagged = computed(() => !!(current.value && progress.value[current.value.id]?.flagged))
