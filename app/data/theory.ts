@@ -150,7 +150,7 @@ export const theory: TheoryEntry[] = [
     theme: 'depassement',
     title: { fr: 'Dépasser un tram', es: 'Adelantar a un tranvía' },
     body:
-      'Un «tram» se adelanta por la derecha. Se puede adelantar por la izquierda en una calle de «sens unique» (sentido único) o cuando el espacio a la derecha es insuficiente o hay un obstáculo, siempre que no haya peligro. Prohibido adelantar a un tranvía parado en una parada mientras los viajeros suben o bajan si no hay un «refuge» (isleta): hay que parar detrás y esperar.',
+      'Un «tram» se adelanta por la derecha. Se puede adelantar por la izquierda en una calle de «sens unique» (sentido único) o cuando el espacio a la derecha es insuficiente o hay un obstáculo, siempre que no haya peligro. Prohibido adelantar a un tranvía parado en una parada mientras los viajeros suben o bajan si no hay un «refuge» (isleta) y circulas por el lado por el que suben o bajan: hay que parar detrás y esperar (art. 40.3.2). Si vienes en sentido contrario y bajan por el otro lado, basta con moderar la velocidad (art. 40.3.1).',
     keyTerms: [
       { fr: 'tram / tramway', es: 'tranvía' },
       { fr: 'refuge', es: 'isleta para viajeros' },
